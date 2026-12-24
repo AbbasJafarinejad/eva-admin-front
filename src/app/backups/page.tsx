@@ -37,7 +37,7 @@ export default function BackupsPage() {
         `/api/admin/backup?include_logs=${includeLogs ? "true" : "false"}`,
         {
           method: "POST",
-          headers: { "X-Admin-Backup-Key": passphrase },
+          headers: { "X-Admin-Backup-Key": encodeURIComponent(passphrase), "X-Admin-Backup-Key-Encoding": "percent" },
           cache: "no-store",
         },
       );
@@ -63,7 +63,8 @@ export default function BackupsPage() {
       const nonce = response.headers.get("X-Backup-Nonce") || "";
       const tag = response.headers.get("X-Backup-Tag") || "";
       const alg = response.headers.get("X-Backup-Alg") || "AES-256-GCM";
-      if (!nonce || !tag) {
+      const format = response.headers.get("X-Backup-Format") || "legacy";
+      if (format !== "EVA2" && format !== "EVA3" && (!nonce || !tag)) {
         setError("فایل رمزگذاری شد ولی nonce/tag برنگشت؛ بدون آن‌ها بازیابی ممکن نیست.");
         return;
       }
@@ -75,6 +76,11 @@ export default function BackupsPage() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      if (format === "EVA2" || format === "EVA3") {
+        setPassphrase("");
+        setLastOk(`دانلود ${filename} آغاز شد. رمز پشتیبان را جداگانه در جای امن نگه دار.`);
+        return;
+      }
       // AES-GCM ciphertext alone is useless; keep nonce/tag beside the .enc file.
       const metaName = filename.replace(/\.eva\.enc$/i, "") + ".meta.json";
       const metaBlob = new Blob(
@@ -89,6 +95,7 @@ export default function BackupsPage() {
       metaLink.click();
       metaLink.remove();
       window.setTimeout(() => URL.revokeObjectURL(metaUrl), 60_000);
+      setPassphrase("");
       setLastOk(`دانلود دو فایل آغاز شد: ${filename} + ${metaName}. وجود هر دو فایل را بررسی کن.`);
     } catch {
       setError(backupMessage("request_failed"));
@@ -101,9 +108,9 @@ export default function BackupsPage() {
     <AdminShell title="پشتیبان‌ها" subtitle="پشتیبان‌گیری رمزگذاری‌شده از پایگاه داده و لاگ‌ها">
       <div className="space-y-4 rounded-2xl border border-separator bg-surface p-5 text-sm">
         <p className="text-muted">
-          خروجی به‌صورت فایل رمزگذاری‌شده AES-256-GCM به‌همراه یک فایل{" "}
-          <code className="text-xs">.meta.json</code> (حاوی nonce/tag) دانلود می‌شود. بدون هر دو فایل و
-          رمز پشتیبان، بازیابی ممکن نیست. رمز روی سرور ذخیره نمی‌شود؛ هر سه را جای امن نگه دار.
+          خروجی جدید یک فایل رمزگذاری‌شدهٔ AES-256-GCM است. نسخه‌های قدیمی‌تر یک فایل{" "}
+          <code className="text-xs">.meta.json</code> هم دارند. برای بازیابی، فایل و رمز پشتیبان را در جای امن نگه دار؛
+          رمز روی سرور ذخیره نمی‌شود.
         </p>
         <label className="grid gap-2">
           <span className="font-semibold">رمز پشتیبان (حداقل ۱۶ کاراکتر)</span>

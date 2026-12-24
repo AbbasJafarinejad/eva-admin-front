@@ -37,6 +37,9 @@ export async function POST(request: Request) {
         headers: {
           "X-Admin-Feature-Key": featureKey,
           "X-Admin-Backup-Key": backupKey,
+          ...(request.headers.get("x-admin-backup-key-encoding") === "percent"
+            ? { "X-Admin-Backup-Key-Encoding": "percent" }
+            : {}),
         },
       },
     );
@@ -52,6 +55,9 @@ export async function POST(request: Request) {
         "Cache-Control": "no-store",
         ...(upstream.headers.get("X-Backup-Alg")
           ? { "X-Backup-Alg": upstream.headers.get("X-Backup-Alg")! }
+          : {}),
+        ...(upstream.headers.get("X-Backup-Format")
+          ? { "X-Backup-Format": upstream.headers.get("X-Backup-Format")! }
           : {}),
         ...(upstream.headers.get("X-Backup-Nonce")
           ? { "X-Backup-Nonce": upstream.headers.get("X-Backup-Nonce")! }

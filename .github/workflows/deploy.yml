@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/abbasjafarinejad/eva-admin-front
+      DISPATCH_ENABLED: ${{ secrets.EVA_DEPLOY_DISPATCH_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -25,6 +26,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - run: npm test
+      - run: npm run lint
       - run: npm run build
 
       - uses: docker/setup-buildx-action@v3
@@ -41,3 +44,14 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
+      - name: Request deployment of the pinned image
+        if: env.DISPATCH_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.EVA_DEPLOY_DISPATCH_TOKEN }}
+        run: |
+          gh api -X POST repos/AbbasJafarinejad/eva/dispatches \
+            -f event_type=admin_front_published \
+            -f "client_payload[admin_image]=${IMAGE}:${GITHUB_SHA}"
+      - name: Report manual backend deploy requirement
+        if: env.DISPATCH_ENABLED != 'true'
+        run: echo "::warning::Set EVA_DEPLOY_DISPATCH_TOKEN for automatic admin deployment on future frontend releases."

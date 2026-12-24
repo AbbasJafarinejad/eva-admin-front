@@ -4,8 +4,8 @@ import { type FormEvent, useState } from "react";
 import { Button, Card } from "@heroui/react";
 import { LockKey } from "@phosphor-icons/react";
 
-export function LoginForm() {
-  const [error, setError] = useState("");
+export function LoginForm({ initialError = "" }: { initialError?: string }) {
+  const [error, setError] = useState(initialError);
   const [pending, setPending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -39,7 +39,7 @@ export function LoginForm() {
           <h1 className="mt-2 text-2xl font-black">ورود به پنل مدیریت</h1>
           <p className="mt-2 text-sm leading-6 text-muted">این بخش فقط برای مدیر ایواست.</p>
         </div>
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form method="post" action="/api/auth/login" onSubmit={submit} className="flex flex-col gap-4">
           <label htmlFor="password" className="text-sm font-semibold">رمز ورود</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required minLength={16} className="h-12 rounded-xl border border-separator bg-surface-secondary px-4 outline-none transition focus:border-accent" />
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}

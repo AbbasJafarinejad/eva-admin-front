@@ -48,6 +48,7 @@ describe("admin prompt-logs route", () => {
     // Default env
     process.env.ADMIN_API_BASE_URL = BASE_URL;
     process.env.ADMIN_API_KEY = VALID_KEY;
+    process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY = "f".repeat(32);
   });
 
   afterEach(() => {
@@ -72,6 +73,14 @@ describe("admin prompt-logs route", () => {
     expect(body).toEqual({ error: "admin_not_configured" });
   });
 
+  it("fails closed when the raw export capability is disabled", async () => {
+    (hasAdminSession as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(true);
+    delete process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY;
+    const res = await GET(new Request("http://localhost/api/admin/prompt-logs"));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "feature_disabled" });
+  });
+
   it("streams ZIP body without buffering", async () => {
     (hasAdminSession as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(true);
     const { stream, pullCount } = makeZipStream(["abc", "def"]);
@@ -88,7 +97,7 @@ describe("admin prompt-logs route", () => {
     const text = await readBody(res);
     expect(text).toBe("abcdef");
     expect(fetchSpy).toHaveBeenCalledWith(`${BASE_URL}/prompt-logs`, expect.objectContaining({
-      headers: expect.objectContaining({ "X-Admin-Key": VALID_KEY, "Accept": "*/*" }),
+      headers: expect.objectContaining({ "X-Admin-Key": VALID_KEY, "X-Admin-Feature-Key": "f".repeat(32), "Accept": "*/*" }),
       cache: "no-store",
     }));
   });

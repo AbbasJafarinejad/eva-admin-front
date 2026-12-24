@@ -7,7 +7,8 @@ const maxAge = Number(process.env.SESSION_MAX_AGE_SECONDS || 28800);
 function sessionSecret() {
   const value = process.env.ADMIN_SESSION_SECRET || "";
   if (value.length < 32) throw new Error("Admin session secret is not configured");
-  return value;
+  // Rotating the dashboard password invalidates previously issued sessions.
+  return createHmac("sha256", value).update(process.env.ADMIN_DASHBOARD_PASSWORD || "").digest();
 }
 
 function signature(value: string) {

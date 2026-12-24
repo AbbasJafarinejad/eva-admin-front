@@ -37,11 +37,7 @@ function redactDeep(data: JsonValue): JsonValue {
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     if (!(await hasAdminSession())) return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
-    const allowSensitive =
-      (process.env.ADMIN_ALLOW_SENSITIVE_VIEWS || "").toLowerCase() === "true" ||
-      (process.env.ADMIN_ALLOW_SENSITIVE_VIEWS || "") === "1";
-    if (!allowSensitive) return Response.json({ error: "sensitive_view_disabled" }, { status: 403, headers: { "Cache-Control": "no-store" } });
-    const featureKey = process.env.ADMIN_FEATURE_KEY || "";
+    const featureKey = process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY || "";
     if (featureKey.length < 16) return Response.json({ error: "feature_key_unconfigured" }, { status: 403, headers: { "Cache-Control": "no-store" } });
     const { id } = await context.params;
     if (!id) return Response.json({ error: "bad_request" }, { status: 400, headers: { "Cache-Control": "no-store" } });

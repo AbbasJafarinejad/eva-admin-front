@@ -1,6 +1,7 @@
 import { apiErrorResponse, requestAdminApi } from "@/lib/admin-api";
 import { hasAdminSession } from "@/lib/session";
 import { tehranDateWindow } from "@/lib/date-window";
+import { tehranDateString } from "@/lib/dates";
 
 function buildQuery(search: string) {
   const params = new URLSearchParams(search);
@@ -13,7 +14,10 @@ function buildQuery(search: string) {
   if (!out.get("content")) out.set("content", "meta");
   if (!out.get("source") && out.get("channel")) out.set("source", out.get("channel")!);
   if (!out.get("format")) out.set("format", "jsonl");
-  const { start: startISO, end: endISO } = tehranDateWindow(out.get("from"), out.get("to"));
+  const today = tehranDateString(new Date());
+  const from = out.get("from") || out.get("to") || today;
+  const to = out.get("to") || out.get("from") || today;
+  const { start: startISO, end: endISO } = tehranDateWindow(from, to);
   const fwd = new URLSearchParams();
   if (startISO) fwd.set("start", startISO);
   if (endISO) fwd.set("end", endISO);
@@ -24,11 +28,9 @@ function buildQuery(search: string) {
   const qs = fwd.toString();
   return {
     query: qs ? `?${qs}` : "",
-    start: startISO,
-    end: endISO,
     content: out.get("content") || "meta",
-    fromLocal: (out.get("from") || "").replaceAll("-", ""),
-    toLocal: (out.get("to") || "").replaceAll("-", ""),
+    fromLocal: from.replaceAll("-", ""),
+    toLocal: to.replaceAll("-", ""),
   };
 }
 
@@ -45,7 +47,7 @@ export async function GET(request: Request) {
       return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
     }
     const url = new URL(request.url);
-    const { query, start, end, content, fromLocal, toLocal } = buildQuery(url.search);
+    const { query, content, fromLocal, toLocal } = buildQuery(url.search);
     const headers: Record<string, string> = {};
     if (content === "full") {
       const featureKey = process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY || "";

@@ -44,6 +44,22 @@ describe("prompt-logs export route", () => {
     expect(calledUrl).toContain("content=meta");
   });
 
+  it("uses today's Tehran window when no dates are supplied", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-11-06T12:00:00Z"));
+      (hasAdminSession as any).mockResolvedValue(true);
+      const spy = vi.spyOn(global, "fetch" as any).mockResolvedValue(new Response(new ReadableStream(), { status: 200 }) as any);
+      const res = await GET(new Request("http://localhost/api/admin/prompt-logs/export"));
+      expect(res.status).toBe(200);
+      const upstreamUrl = new URL((spy.mock.calls[0] as any[])[0] as string);
+      expect(upstreamUrl.searchParams.get("start")).toBe("2026-11-05T20:30:00.000Z");
+      expect(upstreamUrl.searchParams.get("end")).toBe("2026-11-06T20:30:00.000Z");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("denies full ZIP when feature key unset", async () => {
     (hasAdminSession as any).mockResolvedValue(true);
     const res = await GET(new Request("http://localhost/api/admin/prompt-logs/export?from=2026-11-01&to=2026-11-08&content=full"));

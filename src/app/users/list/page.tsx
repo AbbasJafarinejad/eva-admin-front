@@ -28,6 +28,7 @@ export default function UsersListPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const [rows, setRows] = useState<UserRow[]>([]);
+  const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -56,12 +57,14 @@ export default function UsersListPage() {
           const body = await res.json().catch(() => ({}));
           throw new Error(body?.error || "request_failed");
         }
-        const body = await res.json().catch(() => ({})) as { items?: UserRow[] };
+        const body = await res.json().catch(() => ({})) as { items?: UserRow[]; total?: number };
         setRows(body.items ?? []);
+        setTotal(body.total ?? 0);
         setError("");
       } catch {
         if (controller.signal.aborted) return;
         setRows([]);
+        setTotal(0);
         setError("فهرست کاربران/مصرف در حال حاضر در دسترس نیست.");
       } finally { if (!controller.signal.aborted) setLoading(false); }
     }
@@ -95,14 +98,14 @@ export default function UsersListPage() {
           <input placeholder="مدل" className="h-8 rounded-xl border border-separator bg-surface px-2" value={model} onChange={(e) => setModel(e.target.value)} />
           <input placeholder="منبع" className="h-8 rounded-xl border border-separator bg-surface px-2" value={channel} onChange={(e) => setChannel(e.target.value)} />
           <input placeholder="جست‌وجو (نام نمایشی)" className="h-8 rounded-xl border border-separator bg-surface px-2" value={q} onChange={(e) => setQ(e.target.value)} />
-          <select className="h-8 rounded-xl border border-separator bg-surface px-2" value={sort} onChange={(e) => setSort(e.target.value as any)}>
+          <select aria-label="مرتب‌سازی" className="h-8 rounded-xl border border-separator bg-surface px-2" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
             <option value="">مرتب‌سازی</option>
             <option value="tokens">توکن</option>
             <option value="ai_calls">تماس‌های AI</option>
             <option value="messages">پیام‌ها</option>
             <option value="cost">هزینه</option>
           </select>
-          <select className="h-8 rounded-xl border border-separator bg-surface px-2" value={order} onChange={(e) => setOrder(e.target.value as any)}>
+          <select aria-label="ترتیب" className="h-8 rounded-xl border border-separator bg-surface px-2" value={order} onChange={(e) => setOrder(e.target.value as typeof order)}>
             <option value="desc">نزولی</option>
             <option value="asc">صعودی</option>
           </select>
@@ -111,7 +114,7 @@ export default function UsersListPage() {
           </label>
           <label className="flex items-center gap-2">
             اندازه<select className="h-8 rounded-xl border border-separator bg-surface px-2" value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
-              {[25, 50, 100, 200].map((n) => <option key={n} value={n}>{n}</option>)}
+              {[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
         </div>
@@ -149,6 +152,13 @@ export default function UsersListPage() {
           </tbody>
         </table>
       </Card>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+        <span>مجموع: {number.format(total)} کاربر</span>
+        <div className="flex gap-2">
+          <button type="button" className="rounded-xl border border-separator px-3 py-2 disabled:opacity-40" disabled={page <= 1} onClick={() => setPage(page - 1)}>صفحهٔ قبل</button>
+          <button type="button" className="rounded-xl border border-separator px-3 py-2 disabled:opacity-40" disabled={page * pageSize >= total} onClick={() => setPage(page + 1)}>صفحهٔ بعد</button>
+        </div>
+      </div>
       {error && <p className="mt-3 text-xs text-warning">دادهٔ کاربران/مصرف در حال حاضر در دسترس نیست.</p>}
     </AdminShell>
   );

@@ -1,5 +1,7 @@
 import { apiErrorResponse, requestAdminApi } from "@/lib/admin-api";
 import { hasAdminSession } from "@/lib/session";
+import { tehranDateWindow } from "@/lib/date-window";
+import { tehranDateString } from "@/lib/dates";
 
 function buildQuery(search: string) {
   const params = new URLSearchParams(search);
@@ -13,11 +15,15 @@ function buildQuery(search: string) {
   if (!out.get("scope")) out.set("scope", "meta");
   // Build forwarded query excluding local-only fields
   const fwd = new URLSearchParams();
-  const map: Record<string, string> = { from: "start", to: "end", channel: "source", status: "status", model: "model", silence: "silence", limit: "limit" };
+  const map: Record<string, string> = { channel: "source", status: "status", model: "model", silence: "silence", limit: "limit" };
   for (const [k, v] of out.entries()) {
     const key = map[k];
     if (key && v) fwd.set(key, v);
   }
+  const today = tehranDateString(new Date());
+  const window = tehranDateWindow(out.get("from") || out.get("to") || today, out.get("to") || out.get("from") || today);
+  fwd.set("start", window.start);
+  fwd.set("end", window.end);
   const qs = fwd.toString();
   return { local: out, forwarded: qs ? `?${qs}` : "" };
 }

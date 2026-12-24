@@ -21,6 +21,8 @@ jobs:
         run: npm ci
       - name: npm test
         run: npm run -s test
+      - name: npm lint
+        run: npm run -s lint
       - name: npm build
         run: npm run -s build
       - name: Upload npm logs

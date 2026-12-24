@@ -12,7 +12,7 @@ describe("turns detail route", () => {
     (hasAdminSession as any).mockReset();
     process.env.ADMIN_API_BASE_URL = BASE_URL;
     process.env.ADMIN_API_KEY = VALID_KEY;
-    delete process.env.ADMIN_ALLOW_SENSITIVE_VIEWS;
+    delete process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY;
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -22,25 +22,23 @@ describe("turns detail route", () => {
     expect(res.status).toBe(401);
   });
 
-  it("fails closed when sensitive disabled", async () => {
+  it("fails closed when the capability key is not configured", async () => {
     (hasAdminSession as any).mockResolvedValue(true);
     const res = await GET(new Request("http://localhost/api/admin/turns/x"), { params: { id: "x" } as any });
     expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "sensitive_view_disabled" });
+    expect(await res.json()).toEqual({ error: "feature_key_unconfigured" });
   });
 
   it("requires configured feature key and forwards header", async () => {
-    process.env.ADMIN_ALLOW_SENSITIVE_VIEWS = "true";
     (hasAdminSession as any).mockResolvedValue(true);
-    delete process.env.ADMIN_FEATURE_KEY;
+    delete process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY;
     const res = await GET(new Request("http://localhost/api/admin/turns/x"), { params: { id: "x" } as any });
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "feature_key_unconfigured" });
   });
 
   it("redacts secrets and escapes html when enabled and header configured", async () => {
-    process.env.ADMIN_ALLOW_SENSITIVE_VIEWS = "true";
-    process.env.ADMIN_FEATURE_KEY = "feature-key-secret-123456";
+    process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY = "feature-key-secret-123456";
     (hasAdminSession as any).mockResolvedValue(true);
     const upstream = {
       oid: "x",

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Card } from "@heroui/react";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "@phosphor-icons/react";
+import Link from "next/link";
 
 export default function TurnDetailPage(_props: { params: Promise<{ id: string }> }) {
   const routeParams = useParams<{ id: string }>();
@@ -41,7 +42,7 @@ export default function TurnDetailPage(_props: { params: Promise<{ id: string }>
             <div className="grid size-10 place-items-center rounded-2xl bg-accent/15 font-black text-accent">E</div>
             <div><p className="font-extrabold">جزئیات گفت‌وگو</p><p className="text-xs text-muted">نمایش امن؛ داده‌های حساس ممکن است سانسور شده باشند</p></div>
           </div>
-          <a href="/turns" className="inline-flex items-center gap-2 rounded-xl border border-separator bg-surface px-4 py-2 text-sm font-semibold hover:border-accent/50"><ArrowLeft size={18} />بازگشت</a>
+          <Link href="/turns" className="inline-flex items-center gap-2 rounded-xl border border-separator bg-surface px-4 py-2 text-sm font-semibold hover:border-accent/50"><ArrowLeft size={18} />بازگشت</Link>
         </div>
       </header>
       <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-10">

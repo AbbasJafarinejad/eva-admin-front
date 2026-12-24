@@ -34,8 +34,8 @@ describe("turns export route", () => {
     expect(res.headers.get("x-export-truncated")).toBe("true");
     const calledUrl = (spy.mock.calls[0] as any[])[0] as string;
     expect(calledUrl.startsWith(`${BASE_URL}/v1/prompt-turns.csv?`)).toBe(true);
-    expect(calledUrl).toContain("start=2026-11-01");
-    expect(calledUrl).toContain("end=2026-11-06");
+    expect(new URL(calledUrl).searchParams.get("start")).toBe("2026-10-31T20:30:00.000Z");
+    expect(new URL(calledUrl).searchParams.get("end")).toBe("2026-11-06T20:30:00.000Z");
     expect(calledUrl).toContain("source=web");
     expect(calledUrl).toContain("limit=100");
     expect(calledUrl).not.toContain("format=");

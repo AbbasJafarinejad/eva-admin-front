@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card } from "@heroui/react";
@@ -35,6 +36,7 @@ const number = new Intl.NumberFormat("fa-IR");
 const money = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 4 });
 
 function downloadMessage(code: string) {
+  if (code === "feature_disabled" || code === "feature_not_configured" || code === "forbidden") return "دسترسی به لاگ خام فعال نیست؛ از خروجی محدود به بازه استفاده کن.";
   if (code === "prompt_logs_disabled") return "ثبت لاگ پرامپت روی سرور خاموش است.";
   if (code === "prompt_logs_not_found") return "هنوز فایل لاگی برای دانلود وجود ندارد.";
   if (code === "backend_unavailable" || code === "admin_not_configured" || code === "endpoint_unavailable") {
@@ -119,9 +121,9 @@ export function Dashboard() {
   }, [days]);
 
   useEffect(() => {
-    void refresh();
+    const startup = window.setTimeout(() => void refresh(), 0);
     const timer = window.setInterval(() => void refresh(), 60_000);
-    return () => window.clearInterval(timer);
+    return () => { window.clearTimeout(startup); window.clearInterval(timer); };
   }, [refresh]);
 
   async function logout() {
@@ -196,18 +198,18 @@ export function Dashboard() {
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <p className="text-sm text-muted">آمار کلی؛ مصرف و فعالیت {number.format(days)} روز گذشته</p>
         <div className="flex flex-wrap gap-2">
-          <a
+          <Link
             href="/turns"
             className="inline-flex h-10 items-center rounded-xl border border-separator bg-surface px-4 text-sm font-semibold transition hover:border-accent/50"
           >
             لاگ‌ها و خروجی‌ها
-          </a>
-          <a
+          </Link>
+          <Link
             href={`/ai-usage?days=${days}`}
             className="inline-flex h-10 items-center rounded-xl border border-separator bg-surface px-4 text-sm font-semibold transition hover:border-accent/50"
           >
             مصرف هوش مصنوعی
-          </a>
+          </Link>
           <Button
             onPress={() => void downloadPromptLogs()}
             isDisabled={downloading}

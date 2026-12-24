@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useState } from "react";
 import { Card } from "@heroui/react";
@@ -12,7 +13,7 @@ export function UsageTable() {
   const [loading, setLoading] = useState(true);
   useEffect(() => { fetch("/api/admin/ai-usage?days=30", { cache: "no-store" }).then(async (r) => { if (r.status === 401) { window.location.assign("/login"); return []; } if (!r.ok) throw new Error(); return r.json() as Promise<Row[]>; }).then(setRows).catch(() => setError("دادهٔ مصرف دریافت نشد.")).finally(() => setLoading(false)); }, []);
   return <main className="mx-auto min-h-dvh max-w-7xl px-5 py-8 sm:px-8">
-    <a href="/" className="text-sm font-semibold text-accent">← بازگشت به نمای کلی</a>
+    <Link href="/" className="text-sm font-semibold text-accent">← بازگشت به نمای کلی</Link>
     <h1 className="mt-4 text-2xl font-black">مصرف هوش مصنوعی</h1><p className="mt-2 text-sm text-muted">هزینه و تعداد درخواست‌ها در ۳۰ روز گذشته</p>
     {error && <p role="alert" className="mt-5 text-danger">{error}</p>}
     <Card className="mt-6 overflow-x-auto rounded-2xl border border-separator bg-surface p-2">

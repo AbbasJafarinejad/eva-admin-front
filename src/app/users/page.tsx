@@ -23,6 +23,7 @@ export default function UsersPage() {
   return (
     <AdminShell title="کاربران" subtitle="نمای کلی کاربران و فعالیت">
       <div className="space-y-4 p-1">
+        <a href="/users/list" className="inline-flex rounded-xl border border-separator bg-surface px-4 py-2 text-sm font-semibold text-accent">فهرست و مصرف کاربران</a>
         {error && <div role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 p-4 text-sm">{error}</div>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Card className="rounded-2xl border border-separator bg-surface p-5">
