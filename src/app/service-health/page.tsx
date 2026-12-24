@@ -8,7 +8,7 @@ export default function ServiceHealthPage() {
   const [status, setStatus] = useState<{ status?: string; db?: string } | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetch("/api/admin/health", { cache: "no-store" }).then(async (r) => r.json()).then(setStatus).catch(() => setError("عدم دسترسی به وضعیت سرویس"));
+    fetch("/api/admin/health", { cache: "no-store" }).then(async (r) => { if (!r.ok) throw new Error(); return r.json(); }).then(setStatus).catch(() => setError("عدم دسترسی به وضعیت سرویس"));
   }, []);
   return (
     <AdminShell title="سلامت سرویس" subtitle="وضعیت API و پایگاه داده">
