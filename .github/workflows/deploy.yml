@@ -3,6 +3,7 @@ name: Build Eva Admin Frontend
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: eva-admin-front-build
