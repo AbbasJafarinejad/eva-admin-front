@@ -74,7 +74,7 @@ export default function BackupsPage() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       // AES-GCM ciphertext alone is useless; keep nonce/tag beside the .enc file.
       const metaName = filename.replace(/\.eva\.enc$/i, "") + ".meta.json";
       const metaBlob = new Blob(
@@ -88,8 +88,8 @@ export default function BackupsPage() {
       document.body.appendChild(metaLink);
       metaLink.click();
       metaLink.remove();
-      URL.revokeObjectURL(metaUrl);
-      setLastOk(`دانلود شد: ${filename} + ${metaName} (هر دو را نگه دار)`);
+      window.setTimeout(() => URL.revokeObjectURL(metaUrl), 60_000);
+      setLastOk(`دانلود دو فایل آغاز شد: ${filename} + ${metaName}. وجود هر دو فایل را بررسی کن.`);
     } catch {
       setError(backupMessage("request_failed"));
     } finally {
