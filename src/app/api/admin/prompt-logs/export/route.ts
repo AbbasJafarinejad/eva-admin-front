@@ -29,12 +29,13 @@ function tehranStartEndUtc(from?: string, to?: string) {
 function buildQuery(search: string) {
   const params = new URLSearchParams(search);
   const out = new URLSearchParams();
-  const allow = new Set(["from", "to", "source", "model", "status", "silence", "content", "format"]);
+  const allow = new Set(["from", "to", "source", "channel", "model", "status", "silence", "content", "format"]);
   for (const [k, v] of params.entries()) {
     if (!v || !allow.has(k)) continue;
     out.set(k, v);
   }
   if (!out.get("content")) out.set("content", "meta");
+  if (!out.get("source") && out.get("channel")) out.set("source", out.get("channel")!);
   if (!out.get("format")) out.set("format", "jsonl");
   const { startISO, endISO } = tehranStartEndUtc(out.get("from") || undefined, out.get("to") || undefined);
   const fwd = new URLSearchParams();
