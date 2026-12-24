@@ -1,30 +1,6 @@
 import { apiErrorResponse, requestAdminApi } from "@/lib/admin-api";
 import { hasAdminSession } from "@/lib/session";
-
-function parseYMD(value: string) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!m) return null;
-  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-  if (!y || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-  return { y, mo, d };
-}
-
-function tehranStartEndUtc(from?: string, to?: string) {
-  // Iran has no DST since 2022; Tehran offset is +03:30 year-round.
-  const offsetMinutes = 210; // 3.5 hours
-  const toUtcMs = (y: number, mo: number, d: number) => Date.UTC(y, mo - 1, d, 0, 0, 0) - offsetMinutes * 60_000;
-  let startISO = "", endISO = "";
-  const pf = from ? parseYMD(from) : null;
-  const pt = to ? parseYMD(to) : null;
-  if (pf) startISO = new Date(toUtcMs(pf.y, pf.mo, pf.d)).toISOString();
-  const endLocal = pt
-    ? new Date(Date.UTC(pt.y, pt.mo - 1, pt.d + 1, 0, 0, 0))
-    : pf
-      ? new Date(Date.UTC(pf.y, pf.mo - 1, pf.d + 1, 0, 0, 0))
-      : null;
-  if (endLocal) endISO = new Date(endLocal.getTime() - offsetMinutes * 60_000).toISOString();
-  return { startISO, endISO };
-}
+import { tehranDateWindow } from "@/lib/date-window";
 
 function buildQuery(search: string) {
   const params = new URLSearchParams(search);
@@ -37,7 +13,7 @@ function buildQuery(search: string) {
   if (!out.get("content")) out.set("content", "meta");
   if (!out.get("source") && out.get("channel")) out.set("source", out.get("channel")!);
   if (!out.get("format")) out.set("format", "jsonl");
-  const { startISO, endISO } = tehranStartEndUtc(out.get("from") || undefined, out.get("to") || undefined);
+  const { start: startISO, end: endISO } = tehranDateWindow(out.get("from"), out.get("to"));
   const fwd = new URLSearchParams();
   if (startISO) fwd.set("start", startISO);
   if (endISO) fwd.set("end", endISO);

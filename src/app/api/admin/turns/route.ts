@@ -1,13 +1,12 @@
 import { apiErrorResponse, requestAdminApi } from "@/lib/admin-api";
 import { hasAdminSession } from "@/lib/session";
+import { tehranDateWindow } from "@/lib/date-window";
 
 function buildQuery(search: string) {
   const params = new URLSearchParams(search);
   const out = new URLSearchParams();
   // Map UI filters to backend contract fields
   const map: Record<string, string> = {
-    from: "start",
-    to: "end",
     channel: "source",
     status: "status",
     model: "model",
@@ -18,6 +17,9 @@ function buildQuery(search: string) {
     const key = map[k];
     if (key && v) out.set(key, v);
   }
+  const window = tehranDateWindow(params.get("from"), params.get("to"));
+  if (window.start) out.set("start", window.start);
+  if (window.end) out.set("end", window.end);
   if (!out.get("limit")) out.set("limit", "200"); // backend default
   const qs = out.toString();
   return qs ? `?${qs}` : "";
