@@ -30,7 +30,6 @@ export default function UsersListPage() {
   const [rows, setRows] = useState<UserRow[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [demo, setDemo] = useState(false);
 
   const qs = useMemo(() => {
     const p = new URLSearchParams();
@@ -46,12 +45,6 @@ export default function UsersListPage() {
     return p.toString();
   }, [from, to, model, channel, q, sort, order, page, pageSize]);
 
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      setDemo(params.get("demo") === "1");
-    } catch {}
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,9 +63,9 @@ export default function UsersListPage() {
         setError("فهرست کاربران/مصرف در حال حاضر در دسترس نیست.");
       } finally { setLoading(false); }
     }
-    if (!demo) void load();
+    void load();
     return () => controller.abort();
-  }, [qs, demo]);
+  }, [qs]);
 
   const number = new Intl.NumberFormat("fa-IR");
 
@@ -120,7 +113,6 @@ export default function UsersListPage() {
             </select>
           </label>
         </div>
-        {demo && <span className="rounded-xl bg-warning/20 px-3 py-1 text-warning">نمونهٔ آزمایشی</span>}
       </div>
       <Card className="overflow-x-auto rounded-2xl border border-separator bg-surface p-0">
         <table className="min-w-full text-right text-sm">
@@ -137,26 +129,7 @@ export default function UsersListPage() {
             </tr>
           </thead>
           <tbody className="[&>tr:nth-child(even)]:bg-surface-secondary/40">
-            {demo && rows.length === 0 && (
-              <>
-                {[
-                  { user_id: "u_1", display_name: "کاربر نمونه ۱", messages: 34, ai_calls: 12, prompt_tokens: 300, completion_tokens: 450, tokens: 750, provider_cost_usd: 0.23 },
-                  { user_id: "u_2", display_name: "ali@example.com", messages: 20, ai_calls: 8, prompt_tokens: 120, completion_tokens: 200, tokens: 320, provider_cost_usd: null },
-                ].map((r) => (
-                  <tr key={r.user_id}>
-                    <td className="px-4 py-3 font-mono text-xs">{r.user_id}</td>
-                    <td className="px-4 py-3">{r.display_name ?? "—"}</td>
-                    <td className="px-4 py-3 tabular-nums">{number.format(r.messages ?? 0)}</td>
-                    <td className="px-4 py-3 tabular-nums">{number.format(r.ai_calls ?? 0)}</td>
-                    <td className="px-4 py-3 tabular-nums">{number.format(r.prompt_tokens ?? 0)}</td>
-                    <td className="px-4 py-3 tabular-nums">{number.format(r.completion_tokens ?? 0)}</td>
-                    <td className="px-4 py-3 tabular-nums">{number.format(r.tokens ?? 0)}</td>
-                    <td className="px-4 py-3">{r.provider_cost_usd == null ? "—" : `$${r.provider_cost_usd}`}</td>
-                  </tr>
-                ))}
-              </>
-            )}
-            {!demo && rows.map((r) => (
+            {rows.map((r) => (
               <tr key={r.user_id}>
                 <td className="px-4 py-3 font-mono text-xs">{r.user_id}</td>
                 <td className="px-4 py-3">{r.display_name ?? "—"}</td>
@@ -168,7 +141,7 @@ export default function UsersListPage() {
                 <td className="px-4 py-3">{r.provider_cost_usd == null ? "—" : `$${r.provider_cost_usd}`}</td>
               </tr>
             ))}
-            {!loading && !demo && rows.length === 0 && (
+            {!loading && rows.length === 0 && (
               <tr><td colSpan={8} className="px-4 py-6 text-center text-muted">داده‌ای برای نمایش نیست.</td></tr>
             )}
           </tbody>
