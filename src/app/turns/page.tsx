@@ -61,9 +61,12 @@ export default function TurnsPage() {
         setTruncated(Boolean((body as any).truncated));
         setError("");
       } catch {
+        if (controller.signal.aborted) return;
+        setData([]);
+        setTruncated(false);
         setError("دریافت فهرست گفت‌وگوها ناموفق بود.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
     void load();
@@ -148,7 +151,7 @@ export default function TurnsPage() {
                 )}
                 {data.map((t) => (
                   <tr key={t.oid} className="cursor-pointer hover:bg-accent/10" onClick={() => window.location.assign(`/turns/${encodeURIComponent(t.oid)}`)}>
-                    <td className="px-4 py-3 tabular-nums">{t.ts ? new Date(t.ts).toLocaleString("fa-IR") : "—"}</td>
+                    <td className="px-4 py-3 tabular-nums">{t.ts ? new Date(t.ts).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }) : "—"}</td>
                     <td className="px-4 py-3 font-mono text-xs">{t.oid}</td>
                     <td className="px-4 py-3">{t.source || "—"}</td>
                     <td className="px-4 py-3">{t.model || "—"}</td>

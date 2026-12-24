@@ -60,8 +60,10 @@ export default function UsersListPage() {
         setRows(body.items ?? []);
         setError("");
       } catch {
+        if (controller.signal.aborted) return;
+        setRows([]);
         setError("فهرست کاربران/مصرف در حال حاضر در دسترس نیست.");
-      } finally { setLoading(false); }
+      } finally { if (!controller.signal.aborted) setLoading(false); }
     }
     void load();
     return () => controller.abort();
