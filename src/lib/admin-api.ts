@@ -25,6 +25,7 @@ async function readErrorCode(response: Response): Promise<string | undefined> {
 export async function requestAdminApi(
   path:
     | "overview"
+    | "turn-health"
     | "ai-usage"
     | "prompt-logs"
     | "v1/prompt-turns"

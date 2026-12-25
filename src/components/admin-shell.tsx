@@ -13,6 +13,7 @@ export type AdminNavItem = { href: string; label: string; Icon: (props: { size?:
 export function getNavItems() {
   const items: AdminNavItem[] = [
     { href: "/", label: "نمای کلی", Icon: (p) => <House size={p.size ?? 18} /> },
+    { href: "/performance", label: "عملکرد ایوا", Icon: (p) => <Heartbeat size={p.size ?? 18} /> },
     { href: "/users", label: "کاربران", Icon: (p) => <Users size={p.size ?? 18} /> },
     { href: "/users/list", label: "فهرست کاربران", Icon: (p) => <Users size={p.size ?? 18} /> },
     { href: "/ai-usage", label: "مصرف و هزینه", Icon: (p) => <ChartBar size={p.size ?? 18} /> },
