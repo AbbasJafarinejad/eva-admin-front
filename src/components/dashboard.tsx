@@ -29,6 +29,9 @@ type Overview = {
   silent_ai_calls: number;
   silent_ai_share: number;
   rooms_by_channel: Record<string, number>;
+  messages_in_period?: number;
+  channel_activity?: Record<string, { user_messages: number; eva_messages: number; last_user_message_at: string | null; last_eva_message_at: string | null }>;
+  ai_calls_by_status?: Record<string, number>;
 };
 type Health = { status?: string; db?: string };
 
@@ -141,7 +144,7 @@ export function Dashboard() {
     {
       title: "گفت‌وگوها",
       value: data ? number.format(data.rooms_total) : "—",
-      hint: `${number.format(data?.messages_total ?? 0)} پیام`,
+      hint: `کل زمان؛ ${number.format(data?.messages_in_period ?? 0)} پیام در ${number.format(days)} روز اخیر`,
       Icon: ChatCircleDots,
     },
     {
@@ -250,6 +253,22 @@ export function Dashboard() {
           </Card>
         ))}
       </div>
+      <Card className="mt-5 gap-4 rounded-2xl border border-separator bg-surface p-5">
+        <h2 className="font-bold">فعالیت واقعی در {number.format(days)} روز اخیر</h2>
+        <p className="text-xs text-muted">پاسخ ایوا یعنی پیام در دیتابیس ثبت شده؛ تحویل آن به کاربر هنوز جداگانه اندازه‌گیری نمی‌شود. این دو عدد لزوماً یک به یک نیستند.</p>
+        <div className="grid gap-3 md:grid-cols-2">
+          {Object.entries(data?.channel_activity ?? {}).map(([channel, activity]) => (
+            <div key={channel} className="rounded-xl bg-surface-secondary p-4 text-sm">
+              <p className="font-bold">{channel === "web" ? "وب" : channel === "telegram" ? "تلگرام" : channel}</p>
+              <p className="mt-2">پیام کاربران: <b>{number.format(activity.user_messages)}</b> · پاسخ ثبت‌شدهٔ ایوا: <b>{number.format(activity.eva_messages)}</b></p>
+              <p className="mt-2 text-xs text-muted">آخرین پیام کاربر: {activity.last_user_message_at ? new Date(`${activity.last_user_message_at}Z`).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }) : "داده‌ای نیست"}</p>
+              <p className="text-xs text-muted">آخرین پاسخ ایوا: {activity.last_eva_message_at ? new Date(`${activity.last_eva_message_at}Z`).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }) : "داده‌ای نیست"}</p>
+            </div>
+          ))}
+          {data && !Object.keys(data.channel_activity ?? {}).length && <p className="text-sm text-muted">در این بازه پیامی ثبت نشده است.</p>}
+        </div>
+        <p className="text-sm">وضعیت درخواست‌های AI: {Object.entries(data?.ai_calls_by_status ?? {}).map(([status, count]) => `${status}: ${number.format(count)}`).join(" · ") || "داده‌ای نیست"}</p>
+      </Card>
       <Card className="mt-5 gap-3 rounded-2xl border border-separator bg-surface p-5">
         <h2 className="font-bold">کانال‌های گفت‌وگو</h2>
         <div className="flex flex-wrap gap-3">
