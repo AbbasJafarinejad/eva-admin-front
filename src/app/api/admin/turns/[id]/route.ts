@@ -1,5 +1,6 @@
 import { apiErrorResponse, requestAdminApi } from "@/lib/admin-api";
 import { hasAdminSession } from "@/lib/session";
+import { promptExportKey } from "@/lib/prompt-export-key";
 
 type JsonValue = null | string | number | boolean | JsonValue[] | { [k: string]: JsonValue };
 
@@ -37,7 +38,7 @@ function redactDeep(data: JsonValue): JsonValue {
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     if (!(await hasAdminSession())) return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
-    const featureKey = process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY || "";
+    const featureKey = promptExportKey();
     if (featureKey.length < 16) return Response.json({ error: "feature_key_unconfigured" }, { status: 403, headers: { "Cache-Control": "no-store" } });
     const { id } = await context.params;
     if (!id) return Response.json({ error: "bad_request" }, { status: 400, headers: { "Cache-Control": "no-store" } });

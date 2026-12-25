@@ -2,6 +2,7 @@ import { apiErrorResponse, requestAdminApi } from "@/lib/admin-api";
 import { hasAdminSession } from "@/lib/session";
 import { tehranDateWindow } from "@/lib/date-window";
 import { tehranDateString } from "@/lib/dates";
+import { promptExportKey } from "@/lib/prompt-export-key";
 
 function buildQuery(search: string) {
   const params = new URLSearchParams(search);
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
     const { query, content, fromLocal, toLocal } = buildQuery(url.search);
     const headers: Record<string, string> = {};
     if (content === "full") {
-      const featureKey = process.env.ADMIN_FEATURE_PROMPT_FULL_EXPORT_KEY || "";
+      const featureKey = promptExportKey();
       if (featureKey.length < 16) {
         return Response.json({ error: "feature_disabled" }, { status: 503, headers: { "Cache-Control": "no-store" } });
       }
