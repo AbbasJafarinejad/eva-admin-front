@@ -47,5 +47,16 @@ describe("admin users usage list proxy", () => {
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "endpoint_unavailable" });
   });
+
+  it("rejects invalid and reversed date ranges before calling backend", async () => {
+    (hasAdminSession as any).mockResolvedValue(true);
+    const spy = vi.spyOn(global, "fetch" as any);
+    for (const search of ["from=2026-02-31", "from=2026-11-08&to=2026-11-07"]) {
+      const res = await GET(new Request(`http://localhost/api/admin/users?${search}`));
+      expect(res.status).toBe(422);
+      expect(await res.json()).toEqual({ error: "invalid_date_range" });
+    }
+    expect(spy).not.toHaveBeenCalled();
+  });
 });
 
