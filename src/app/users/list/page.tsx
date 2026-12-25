@@ -31,6 +31,7 @@ export default function UsersListPage() {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const qs = useMemo(() => {
     const p = new URLSearchParams();
@@ -60,11 +61,10 @@ export default function UsersListPage() {
         const body = await res.json().catch(() => ({})) as { items?: UserRow[]; total?: number };
         setRows(body.items ?? []);
         setTotal(body.total ?? 0);
+        setHasLoaded(true);
         setError("");
       } catch {
         if (controller.signal.aborted) return;
-        setRows([]);
-        setTotal(0);
         setError("فهرست کاربران/مصرف در حال حاضر در دسترس نیست.");
       } finally { if (!controller.signal.aborted) setLoading(false); }
     }
@@ -76,6 +76,7 @@ export default function UsersListPage() {
 
   return (
     <AdminShell title="فهرست کاربران" subtitle="مصرف توکن‌ها و فعالیت">
+      <p className="mb-3 px-1 text-sm text-muted">ستون «پیام‌ها» تعداد پیام‌های فرستاده‌شده توسط کاربر در بازهٔ انتخابی است. بازهٔ پیش‌فرض: ۳۰ روز گذشته.</p>
       <div className="mb-3 flex items-center justify-between gap-3 px-1 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="rounded-xl border border-separator px-3 py-2" onClick={() => {
@@ -146,7 +147,7 @@ export default function UsersListPage() {
                 <td className="px-4 py-3">{r.provider_cost_usd == null ? "—" : `$${r.provider_cost_usd}`}</td>
               </tr>
             ))}
-            {!loading && rows.length === 0 && (
+            {!loading && !error && rows.length === 0 && (
               <tr><td colSpan={8} className="px-4 py-6 text-center text-muted">داده‌ای برای نمایش نیست.</td></tr>
             )}
           </tbody>
@@ -159,7 +160,7 @@ export default function UsersListPage() {
           <button type="button" className="rounded-xl border border-separator px-3 py-2 disabled:opacity-40" disabled={page * pageSize >= total} onClick={() => setPage(page + 1)}>صفحهٔ بعد</button>
         </div>
       </div>
-      {error && <p className="mt-3 text-xs text-warning">دادهٔ کاربران/مصرف در حال حاضر در دسترس نیست.</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-warning">{error}{hasLoaded ? " دادهٔ قبلی نمایش داده می‌شود." : ""} <button type="button" className="underline" onClick={() => window.location.reload()}>تلاش دوباره</button></p>}
     </AdminShell>
   );
 }
